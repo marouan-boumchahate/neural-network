@@ -1,5 +1,5 @@
 use rand::rngs::StdRng;
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 
 #[derive(PartialEq, Debug, Clone)]
 pub enum Type { INPUT, WEIGHT, HIDDEN_LAYER, OUTPUT }
@@ -17,11 +17,22 @@ pub struct Matrix {
 impl Matrix {
     pub fn get_row(&self) -> usize { self.row }
 
+    fn gen_vector(total_size: usize) -> Vec<f32> {
+	let mut rng = StdRng::seed_from_u64(43);
+	let mut vector: Vec<f32> = Vec::new();
+
+	for idx in 0..total_size {
+	    vector.push(rng.random_range(-10.0..=10.0));
+	}
+
+	vector
+    }
+
     pub fn new(r#type: Type, activation: Function, column: usize, row: usize) -> Self {
 	Self {
 	    r#type,
 	    activation,
-	    data: vec![0.0; row * column],
+	    data: Self::gen_vector(column * row),
 	    column,
 	    row
 	}
