@@ -1,57 +1,45 @@
-use rand::RngExt;
+use rand::rngs::StdRng;
+use rand::{Rng, SeedableRng};
 
-pub fn random(rowl: usize, coll: usize) -> Vec<Vec<f32>> {
-    let mut mat = vec![vec![0.0; coll]; rowl];
-    let mut rng = rand::rng();
+#[derive(PartialEq, Debug, Clone)]
+pub enum Type { INPUT, WEIGHT, HIDDEN_LAYER, OUTPUT }
+#[derive(PartialEq, Debug, Clone)]
+pub enum Function { SIGMOID, RELU, NONE }
 
-    for row_idx in 0..rowl {
-	for col_idx in 0..coll {
-	    mat[row_idx][col_idx] = rng.random_range(-10.0..10.0);
-    	}
-    }
-
-    mat
+pub struct Matrix {
+    r#type: Type,
+    column: usize,
+    row: usize,
+    data: Vec<f32>,
+    activation: Function,
 }
 
-pub fn is_mul_valid(left_mat: &Vec<Vec<f32>>, right_mat: &Vec<Vec<f32>>) -> bool {
-    left_mat[0].len() == right_mat.len()
-}
+impl Matrix {
+    pub fn get_row(&self) -> usize { self.row }
 
-pub fn mul(left_mat: &Vec<Vec<f32>>, right_mat: &Vec<Vec<f32>>) -> Vec<Vec<f32>> {
-    if !is_mul_valid(&left_mat, &right_mat) {
-	println!("[MATRIX::MUL] Inconsistency => Left matrix column length ({}) is NOT equal to the right matrix row length ({})", left_mat[0].len(), right_mat.len());
-	return vec![vec![]];
-    }
-
-    let mut result = vec![vec![0.0; right_mat[0].len()]; left_mat.len()];
-    for row_idx in 0..result.len() {
-	for col_idx in 0..result[row_idx].len() {
-		for i in 0..left_mat[row_idx].len() {
-			result[row_idx][col_idx] += left_mat[row_idx][i] * right_mat[i][col_idx];
-		}
+    pub fn new(r#type: Type, activation: Function, column: usize, row: usize) -> Self {
+	Self {
+	    r#type,
+	    activation,
+	    data: vec![0.0; row * column],
+	    column,
+	    row
 	}
     }
 
-    result
-}
-
-pub fn to_column(row_vector: &Vec<f32>) -> Vec<Vec<f32>> {
-    let mut mat = vec![vec![0.0; 1]; row_vector.len()];
-//    println!("row length is {}", row_vector.len());
-    for idx in 0..row_vector.len() {
-	mat[idx][0] = row_vector[idx];
+    pub fn set_data(&mut self, new_data: Vec<f32>) {
+	self.data = new_data;
     }
 
-    mat
-}
-
-pub fn display(mat: &Vec<Vec<f32>>, label: &str) {
-    println!("{}:", label);
-    for row in mat {
-	for value in row {
-	    print!("{}   ", value);
-	}
-	println!();
+    pub fn display(&self) {
+	println!("Type is {:?}", self.r#type);
+	println!("Col size is {}", self.column);
+	println!("Row size is {}", self.row);
+	println!("Data is {:?}", self.data);
+	println!("Activation function is {:?}", self.activation);
     }
-    println!();
+
+    pub fn line(&self) {
+	println!("[{:?}] {}x{} {:?}", self.r#type, self.row, self.column, self.activation);
+    }
 }
