@@ -1,13 +1,17 @@
 mod matrix;
 mod model;
 mod input;
+mod operations;
 
 use matrix::Matrix;
 use matrix::Type;
 use matrix::Function;
 
+//use operations::relu;
+
 use model::LayerArch;
 use model::build;
+use model::forward;
 
 fn main() {
     println!(" ------------------------------------------------------");
@@ -25,17 +29,23 @@ fn main() {
     layers_arch.push(LayerArch { r#type: Type::HIDDEN_LAYER, size: 16, activation: Function::SIGMOID });
     layers_arch.push(LayerArch { r#type: Type::OUTPUT, size: 1, activation: Function::SIGMOID });
 
-    let model: Vec<Matrix> = build(&mut layers_arch).unwrap_or(Vec::new());
-    for layer in &model { layer.line(); }
-
+    let mut model: Vec<Matrix> = build(&mut layers_arch).unwrap_or(Vec::new());
+//    for layer in &model { layer.line(); }
+    model[3].display();
     // Forward Pass
-
+    forward(&mut model, input_data);        
+    println!("\n");
+    model[3].display();
     // Loss
 
     // Backward Pass
 
     // Save Model (Weights)
-    
+
+    // Testing
+    //let mut result: Vec<f32> = vec![-6.8, 2.9, 1.0];
+    //relu(&mut result);
+
     println!();
 }
 
